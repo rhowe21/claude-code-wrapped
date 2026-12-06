@@ -1,0 +1,10 @@
+{
+  "handle": "@yourhandle",
+  "rename": { "acme-internal-portal": "Major client web build", "~ (home)": "Everything else" },
+  "hide_projects": ["secret-thing"],
+  "hide_first_command": false,
+  "milestones": [ { "date": "2026-07-19", "label": "First agent runs on its own" } ],
+  "week_note": "Shipped the big migration, then took a week off.",
+  "persona_blurb": "",
+  "outro": "What did you build this year? Tell me below."
+}

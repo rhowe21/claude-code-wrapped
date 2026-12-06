@@ -1,0 +1,22 @@
+{
+ "year": 2026, "handle": "@yourhandle", "name": "",
+ "first_command": "build me a todo app", "first_day": "2026-01-14", "tracked_since": "2026-01-14",
+ "totals": {"sessions": 412, "messages": 58340, "tools": 17902},
+ "active_days": 168,
+ "months": [["2026-01",1820],["2026-02",2450],["2026-03",3910],["2026-04",4120],["2026-05",3380],["2026-06",5210],["2026-07",4890],["2026-08",6020],["2026-09",7410],["2026-10",9880],["2026-11",6150],["2026-12",3100]],
+ "hours": [2,0,0,0,0,1,6,22,61,98,120,104,88,96,131,142,118,90,74,81,95,70,38,12],
+ "dows": {"Monday":310,"Tuesday":288,"Wednesday":402,"Thursday":351,"Friday":240,"Saturday":96,"Sunday":124},
+ "top_tools": [["Bash","the terminal",8120],["Read","opening files",3902],["Edit","changing code",2611],["GitHub","connector",904],["Write","new files",688]],
+ "projects": [["side-project-app",2210],["portfolio-site",1340],["data-pipeline",980],["newsletter-bot",612],["dotfiles",301]],
+ "project_count": 23,
+ "servers": [["GitHub",904],["Linear",412],["Notion",288],["Slack",160],["Google Drive",121],["Figma",64],["Sentry",40]],
+ "server_count": 7,
+ "top_model": "claude-opus-5-5", "top_model_share": 72, "model_count": 4,
+ "lines": 41280, "files": 377, "edits": 2611,
+ "out_tokens": 21400000, "all_tokens": 6900000000,
+ "milestones": [["2026-01-14","First session of the year"],["2026-02-03","Claude writes its first file"],["2026-03-22","First connector: GitHub"],["2026-05-09","First subagent hired"],["2026-07-30","First skill: /review"],["2026-10-17","Busiest day: 1,204 messages"],["2026-11-02","19-day streak complete"]],
+ "big_week": "2026-10-12", "big_week_sessions": 41, "big_week_msgs": 3412, "week_note": "",
+ "persona": {"title": "Code Sculptor", "blurb": "You shape things. 2,611 edits and 377 new files."},
+ "facts": {"longest_prompt": 1204, "most_prompts_session": 133, "streak": 19, "late_prompts": 212, "top_skill": "review"},
+ "outro": "What did you build this year?"
+}

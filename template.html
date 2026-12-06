@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Claude Code Wrapped</title>
+<style>
+@font-face{font-family:M;src:url(fonts/montserrat.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Mono;src:url(fonts/plexmono-500.woff2) format("woff2");font-weight:500}
+@page{size:1080px 1350px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#111}
+body{font-family:M,sans-serif;-webkit-font-smoothing:antialiased}
+.slide{width:1080px;height:1350px;position:relative;overflow:hidden;break-after:page;
+  padding:130px 96px 120px;display:flex;flex-direction:column;justify-content:center;color:var(--ink);background:var(--bg)}
+body.single .slide{display:none} body.single .slide.on{display:flex}
+.run,.foot{position:absolute;left:96px;right:96px;font-family:Mono;font-size:22px;letter-spacing:.06em;
+  text-transform:uppercase;display:flex;justify-content:space-between;opacity:.72;z-index:5}
+.run{top:56px}.foot{bottom:52px}
+.deco{position:absolute;z-index:0;pointer-events:none}
+.body{position:relative;z-index:2}
+
+.c-char{--bg:#1B1B1B;--ink:#F4F2EC;--hl:#E2FF03}
+.c-yel {--bg:#E2FF03;--ink:#141414;--hl:#141414}
+.c-pink{--bg:#FF4D9D;--ink:#1A0610;--hl:#FFF36B}
+.c-blue{--bg:#2B44E0;--ink:#F3F4FF;--hl:#E2FF03}
+.c-mint{--bg:#38F2A4;--ink:#06261A;--hl:#06261A}
+.c-tang{--bg:#FF6B2C;--ink:#1F0A00;--hl:#FFF4E0}
+.c-lil {--bg:#B9A2FF;--ink:#160B33;--hl:#160B33}
+.c-cream{--bg:#F4EFE3;--ink:#161616;--hl:#FF4D9D}
+
+.mega{font-weight:900;letter-spacing:-.055em;line-height:.84;white-space:nowrap}
+.h{font-weight:900;letter-spacing:-.04em;line-height:.94}
+.cap{font-weight:600;font-size:40px;line-height:1.22;letter-spacing:-.01em;margin-top:44px;max-width:840px}
+.cap b{font-weight:800}
+.mono{font-family:Mono}
+.hl{color:var(--hl)}
+.chip{display:inline-block;background:var(--ink);color:var(--bg);padding:.08em .3em .12em;border-radius:.18em;word-break:break-word}
+
+.rank{list-style:none;display:flex;flex-direction:column;gap:34px}
+.rank li{display:grid;grid-template-columns:96px 1fr auto;align-items:baseline;gap:20px}
+.rank .n{font-weight:900;font-size:76px;letter-spacing:-.04em;color:var(--hl)}
+.rank .t{font-weight:800;font-size:54px;letter-spacing:-.03em;line-height:1;overflow-wrap:anywhere}
+.rank .t small{display:block;font-family:Mono;font-weight:500;font-size:22px;letter-spacing:.04em;text-transform:uppercase;opacity:.65;margin-top:10px}
+.rank .v{font-family:Mono;font-size:30px;opacity:.8}
+
+.bars{display:flex;align-items:flex-end;gap:12px;height:620px;margin-top:20px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar i{display:block;width:100%;background:var(--ink);opacity:.22;border-radius:12px 12px 4px 4px;min-height:6px}
+.bar.top i{opacity:1}
+.bar span{font-family:Mono;font-size:20px;margin-top:14px;opacity:.75}
+.bar em{font-style:normal;font-weight:900;font-size:36px;letter-spacing:-.03em;margin-bottom:12px;white-space:nowrap}
+
+.hours{display:flex;align-items:flex-end;gap:6px;height:180px;margin-top:70px}
+.hours i{flex:1;background:var(--ink);opacity:.25;border-radius:6px 6px 2px 2px;min-height:4px}
+.hours i.pk{opacity:1}
+.hlab{display:flex;justify-content:space-between;font-family:Mono;font-size:20px;opacity:.7;margin-top:12px}
+
+.cloud{display:flex;flex-wrap:wrap;gap:18px 16px;align-items:center;margin-top:56px}
+.cloud span{border:3px solid var(--ink);border-radius:999px;padding:.12em .55em .16em;font-weight:800;letter-spacing:-.02em;line-height:1}
+.cloud span.f{background:var(--ink);color:var(--bg)}
+
+.tl{list-style:none;border-left:4px solid var(--ink);margin-left:12px}
+.tl li{position:relative;padding:0 0 30px 52px;display:grid;grid-template-columns:150px 1fr;align-items:baseline}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:-16px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}
+.tl li:nth-child(3n+1)::before{background:var(--hl);border-color:var(--hl)}
+.tl .d{font-family:Mono;font-size:26px;opacity:.7;text-transform:uppercase}
+.tl .e{font-weight:800;font-size:40px;letter-spacing:-.025em;line-height:1.08}
+
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:64px 56px}
+.facts b{display:block;font-weight:900;font-size:104px;letter-spacing:-.05em;line-height:.9;white-space:nowrap}
+.facts span{display:block;font-weight:600;font-size:32px;line-height:1.2;margin-top:14px;max-width:380px}
+.cursor{display:inline-block;width:.5em;height:.9em;background:var(--hl);vertical-align:-.08em;margin-left:.08em}
+</style>
+</head>
+<body>
+<main id="deck"></main>
+<script>
+const S = /*__STATS__*/null;
+const fmt = n => Number(n).toLocaleString('en-US');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const md = iso => { const [y,m,d] = iso.split('-').map(Number); return `${MON[m-1]} ${d}`; };
+const short = n => n >= 1e9 ? (n/1e9).toFixed(1).replace(/\.0$/,'')+'B' : n >= 1e6 ? (n/1e6).toFixed(1).replace(/\.0$/,'')+'M' : fmt(n);
+const hr = h => h === 0 ? '12 AM' : h < 12 ? `${h} AM` : h === 12 ? '12 PM' : `${h-12} PM`;
+const prettyModel = m => (m||'').replace(/^claude-/,'').replace(/-\d{8}$/,'').split('-')
+  .map((p,i,a) => /^\d+$/.test(p) ? (/^\d+$/.test(a[i-1]) ? '.'+p : ' '+p) : (i ? ' ' : '') + p[0].toUpperCase()+p.slice(1)).join('').replace(/\s+\./g,'.').trim();
+
+const STAR = c => `<path fill="${c}" d="M100 0l13 60 47-40-27 55 61 5-58 20 46 40-60-18 7 61-29-54-29 54 7-61-60 18 46-40-58-20 61-5-27-55 47 40z"/>`;
+const deco = {
+  star: (c, st) => `<svg class="deco" style="${st}" viewBox="0 0 200 200">${STAR(c)}</svg>`,
+  rings: (a,b,c, st) => `<svg class="deco" style="${st}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="${a}" stroke-width="7"/><circle cx="50" cy="50" r="28" fill="none" stroke="${b}" stroke-width="7"/><circle cx="50" cy="50" r="11" fill="${c}"/></svg>`,
+  dots: (c, st) => `<svg class="deco" style="${st}" viewBox="0 0 100 100"><g fill="${c}">${[20,50,80].flatMap(y=>[20,50,80].map(x=>`<circle cx="${x}" cy="${y}" r="8"/>`)).join('')}</g></svg>`,
+  blob: (c, st) => `<svg class="deco" style="${st}" viewBox="0 0 100 100"><path d="M50 2C80 2 98 22 98 50S76 98 48 98 2 76 4 48 24 2 50 2Z" fill="${c}"/></svg>`,
+  wave: (c, st) => `<svg class="deco" style="${st}" viewBox="0 0 520 200"><path d="M10 100Q75 10 140 100T270 100T400 100T530 100" fill="none" stroke="${c}" stroke-width="22" stroke-linecap="round"/></svg>`,
+  squig: (c, st) => `<svg class="deco" style="${st}" viewBox="0 0 60 180"><path d="M30 5Q55 20 30 35T30 65T30 95T30 125T30 155" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/></svg>`,
+  clock: (c, st) => `<svg class="deco" style="${st}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="${c}" stroke-width="6"/><path d="M50 50V18M50 50l22 12" stroke="${c}" stroke-width="7" stroke-linecap="round"/></svg>`,
+  tiles: st => `<svg class="deco" style="${st}" viewBox="0 0 100 100"><rect x="10" y="10" width="35" height="35" rx="6" fill="#E2FF03"/><rect x="55" y="10" width="35" height="35" rx="18" fill="#FF4D9D"/><rect x="10" y="55" width="35" height="35" rx="18" fill="#38F2A4"/><rect x="55" y="55" width="35" height="35" rx="6" fill="#B9A2FF"/></svg>`,
+};
+
+const slides = [];
+const add = (color, run, body, extra='') => slides.push({color, run, body, extra});
+const mega = (txt, max) => `<div class="mega" data-fit="${max}">${txt}</div>`;
+
+// 1 cover
+add('c-char', `${S.year} · Wrapped`,
+  `<div class="mono" style="font-size:40px;color:var(--hl);margin-bottom:40px">&gt; claude<span class="cursor"></span></div>
+   <div class="mega" style="font-size:240px;white-space:normal">My<br>${S.year} in<br><span class="hl">Claude<br>Code.</span></div>`,
+  deco.star('#E2FF03','right:-200px;top:110px;width:640px') + deco.rings('#FF4D9D','#2B44E0','#38F2A4','left:-130px;bottom:-210px;width:600px'));
+
+// 2 first command
+if (S.first_command) add('c-yel', 'Day one',
+  `<div class="mono" style="font-size:${S.first_command.length > 18 ? 64 : 92}px;letter-spacing:-.02em;line-height:1.1"><span class="chip">$ ${esc(S.first_command)}</span></div>
+   <p class="cap">${md(S.first_day)}. My first command of ${S.year}.</p>`,
+  deco.wave('#141414','right:-60px;bottom:150px;width:520px'));
+
+// 3 sessions
+add('c-pink', 'Sessions', `${mega(fmt(S.totals.sessions), 440)}<p class="cap">times I opened Claude Code this year.</p>`,
+  deco.dots('#FFF36B','right:-90px;top:110px;width:400px'));
+
+// 4 messages
+add('c-blue', 'Messages', `${mega(fmt(S.totals.messages), 320)}<p class="cap">messages back and forth. Claude made <b class="hl">${fmt(S.totals.tools)}</b> tool calls to get the work done.</p>`,
+  deco.blob('#E2FF03','left:-110px;top:-130px;width:500px'));
+
+// 5 busiest month
+{
+  const ms = S.months.filter(([,v],i,a) => i >= a.findIndex(x => x[1] > 0));
+  const max = Math.max(...ms.map(m => m[1])), total = ms.reduce((a,m) => a + m[1], 0);
+  const top = ms.find(m => m[1] === max), ti = +top[0].slice(5) - 1;
+  const bars = ms.map(([m,v]) => `<div class="bar${m===top[0]?' top':''}">${m===top[0]?`<em>${short(v)}</em>`:''}<i style="height:${Math.max(1, v/max*540)}px"></i><span>${MON[+m.slice(5)-1]}</span></div>`).join('');
+  add('c-mint', 'Busiest month · messages',
+    `<div class="h" data-fit="150" style="white-space:nowrap">${MONTH[ti]}.</div><div class="bars">${bars}</div>
+     <p class="cap" style="font-size:34px;margin-top:34px">${fmt(max)} messages. ${Math.round(100*max/total)}% of my whole year, in one month.</p>`);
+}
+
+// 6 rhythm
+{
+  const peakH = S.hours.indexOf(Math.max(...S.hours));
+  const d = Object.entries(S.dows).sort((a,b) => b[1]-a[1]);
+  const peakD = d.length ? d[0][0] : 'Every day', quietD = d.length > 1 ? d[d.length-1][0] : null;
+  const strip = S.hours.map((v,h) => `<i class="${h===peakH?'pk':''}" style="height:${Math.max(4, v/Math.max(...S.hours)*180)}px"></i>`).join('');
+  add('c-tang', 'Peak hour · peak day',
+    `<div class="h" data-fit="150" style="white-space:nowrap">${peakD}s<br>at ${hr(peakH)}.</div><div class="hours">${strip}</div>
+     <div class="hlab"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>11p</span></div>
+     <p class="cap" style="font-size:34px">When I built the most.${quietD ? ` ${quietD}s were the quietest.` : ''}</p>`,
+    deco.clock('#FFF4E0','right:-150px;top:-90px;width:360px'));
+}
+
+// 7 top tools
+if (S.top_tools.length) add('c-char', `Top tools · calls since ${md(S.tracked_since)}`,
+  `<ol class="rank">${S.top_tools.map(([n,l,v],i) => `<li><span class="n">${i+1}</span><span class="t">${esc(n)}<small>${esc(l)}</small></span><span class="v">${fmt(v)}</span></li>`).join('')}</ol>`);
+
+// 8 top projects
+if (S.projects.length >= 3) add('c-lil', 'Top projects · tool calls',
+  `<ol class="rank">${S.projects.map(([n,v],i) => `<li><span class="n">${i+1}</span><span class="t">${esc(n)}</span><span class="v">${fmt(v)}</span></li>`).join('')}</ol>`);
+
+// 9 connected apps
+if (S.server_count) {
+  const top = S.servers[0][1];
+  const chips = S.servers.slice(0,10).map(([n,v],i) => `<span class="${i%3===0?'f':''}" style="font-size:${Math.round(26 + 40*Math.sqrt(v/top))}px">${esc(n)}</span>`).join('')
+    + (S.server_count > 10 ? `<span style="font-size:26px">+${S.server_count-10}</span>` : '');
+  add('c-yel', 'Top genres · connected apps',
+    `${mega(S.server_count, 300)}<p class="cap" style="margin-top:20px">app${S.server_count>1?'s':''} plugged into Claude Code.</p><div class="cloud">${chips}</div>`);
+}
+
+// 10 top model
+if (S.top_model) add('c-pink', 'Top artist · model',
+  `<div class="mega" style="font-size:200px;white-space:normal">${esc(prettyModel(S.top_model)).replace(' ','<br>')}</div>
+   <p class="cap">wrote <b>${S.top_model_share}%</b> of every reply I got.${S.model_count>1?` ${S.model_count} Claude models rotated through this year.`:''}</p>`,
+  deco.star('#FFF36B','left:-160px;bottom:-160px;width:620px'));
+
+// 11 lines of code
+if (S.lines) add('c-blue', `Built · since ${md(S.tracked_since)}`,
+  `${mega(fmt(S.lines), 260)}<p class="cap">lines of code written across ${fmt(S.files)} new files and ${fmt(S.edits)} edits.</p>`);
+
+// 12 tokens
+if (S.all_tokens) {
+  const words = S.out_tokens * 0.75, novels = Math.round(words / 90000);
+  add('c-mint', 'Tokens', `${mega(short(S.all_tokens), 320)}
+    <p class="cap">tokens processed.${novels >= 2 ? ` Claude wrote back about ${short(Math.round(words))} words. That's roughly ${fmt(novels)} novels.` : ''}</p>`,
+    deco.squig('#06261A','right:60px;bottom:110px;width:160px'));
+}
+
+// 13 milestones
+if (S.milestones.length >= 3) add('c-cream', 'Milestones',
+  `<ul class="tl">${S.milestones.map(([d,l]) => `<li><span class="d">${md(d)}</span><span class="e">${esc(l)}</span></li>`).join('')}</ul>`);
+
+// 14 biggest week
+if (S.big_week_sessions) add('c-tang', 'Biggest week',
+  `<div class="h" data-fit="112" style="white-space:nowrap">Week of ${md(S.big_week)}:<br><span class="hl">${fmt(S.big_week_sessions)} sessions.</span></div>
+   <p class="cap">${S.week_note ? esc(S.week_note) : `${fmt(S.big_week_msgs)} messages in seven days.`}</p>`);
+
+// 15 persona
+add('c-char', 'Your Claude Code personality',
+  `<div class="mega" style="font-size:156px;white-space:normal;margin-top:120px">The<br>${esc(S.persona.title.split(' ')[0])}<br><span class="hl">${esc(S.persona.title.split(' ').slice(1).join(' '))}.</span></div>
+   <p class="cap">${esc(S.persona.blurb)}</p>`, deco.tiles('right:-60px;top:110px;width:340px'));
+
+// 16 fun facts
+{
+  const F = S.facts, cells = [];
+  if (F.longest_prompt) cells.push([fmt(F.longest_prompt), 'words in my longest single prompt']);
+  if (F.most_prompts_session) cells.push([fmt(F.most_prompts_session), 'prompts in one session']);
+  cells.push([fmt(F.streak), `day${F.streak>1?'s':''} straight, my longest streak`]);
+  if (F.top_skill) cells.push(['/' + esc(F.top_skill).slice(0,12), 'my most-used skill']);
+  else cells.push([fmt(S.active_days), 'days with Claude Code open']);
+  add('c-lil', 'Fun facts', `<div class="facts">${cells.slice(0,4).map(([b,s]) => `<div><b data-fit="104">${b}</b><span>${s}</span></div>`).join('')}</div>`);
+}
+
+// 17 outro
+add('c-yel', "That's a wrap",
+  `<div class="mega" style="font-size:150px;white-space:normal;margin-top:140px">${fmt(S.active_days)} days.<br>${S.project_count ? fmt(S.project_count) + ' projects.<br>' : ''}One terminal.</div>
+   <p class="cap">${esc(S.outro)}</p>`,
+  deco.rings('#141414','#141414','#141414','right:-170px;top:-170px;width:460px'));
+
+const N = slides.length, foot = S.handle ? esc(S.handle) : 'Claude Code Wrapped';
+document.getElementById('deck').innerHTML = slides.map((s,i) => `
+<section class="slide ${s.color}">
+  <div class="run"><span>${s.run}</span><span>${String(i+1).padStart(2,'0')}/${N}</span></div>
+  ${s.extra}<div class="body">${s.body}</div>
+  <div class="foot"><span>${foot}</span><span>${i===0 ? 'swipe →' : 'Claude Code Wrapped'}</span></div>
+</section>`).join('');
+document.body.dataset.count = N;
+
+const q = new URLSearchParams(location.search), one = +q.get('s');
+if (one) { document.body.classList.add('single'); document.querySelectorAll('.slide')[one-1].classList.add('on'); }
+
+// shrink any [data-fit] element until it fits its slide width
+document.fonts.ready.then(() => document.querySelectorAll('[data-fit]').forEach(el => {
+  let size = +el.dataset.fit; el.style.fontSize = size + 'px';
+  const room = el.parentElement.clientWidth;
+  while (el.scrollWidth > room && size > 40) el.style.fontSize = (size -= 4) + 'px';
+}));
+</script>
+</body>
+</html>
